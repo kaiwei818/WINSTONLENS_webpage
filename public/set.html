@@ -57,10 +57,14 @@
     <a class="back-link" href="/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg><span data-i18n="set.all">All sets</span></a>
     <div class="set-heading">
       <h1 id="set-title"></h1>
-      <!-- Shares this set (see js/share.js). -->
-      <button type="button" class="share-button pill pill-gray" data-share>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M7.5 7.5L12 3l4.5 4.5"/><path d="M5 12v8h14v-8"/></svg> <span data-i18n="share">Share</span>
-      </button>
+      <div class="set-actions">
+        <!-- Leads to the license code box; kept by functions/sets/[slug].js only when the set has downloads. -->
+        <a class="pill" id="download-link" href="#license-panel" hidden data-i18n="set.download">Download photos</a>
+        <!-- Shares this set (see js/share.js). -->
+        <button type="button" class="share-button pill pill-gray" data-share>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M7.5 7.5L12 3l4.5 4.5"/><path d="M5 12v8h14v-8"/></svg> <span data-i18n="share">Share</span>
+        </button>
+      </div>
     </div>
     <p class="set-location" id="set-location"></p>
     <p class="set-description" id="set-description"></p>
@@ -92,6 +96,7 @@
       <div class="license-text">
         <h2 id="license-heading" data-i18n="license.heading">Have a license code?</h2>
         <p class="muted" id="license-help" data-i18n="license.help">Enter the code you received to download full-quality copies without the watermark.</p>
+        <p class="muted" id="license-where"></p>
       </div>
       <div class="license-form-area">
         <form id="license-form" class="inline-form">
@@ -140,6 +145,8 @@
         <button type="button" class="lightbox-action" id="lightbox-share">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M7.5 7.5L12 3l4.5 4.5"/><path d="M5 12v8h14v-8"/></svg><span data-i18n="share">Share</span>
         </button>
+        <!-- Before a code is entered: closes the viewer and goes to the code box (js/set.js). -->
+        <button type="button" class="lightbox-action" id="lightbox-get" hidden data-i18n="viewer.get">Get this photo</button>
         <a class="lightbox-action lightbox-download" id="lightbox-download" hidden download data-i18n="viewer.download">Download</a>
       </div>
       <div class="lightbox-info" id="lightbox-info" hidden>

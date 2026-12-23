@@ -60,7 +60,10 @@ const lightbox = createLightbox(photos, {
     licenseCode && photo.downloadable ? `/api/download/${photo.id}?code=${encodeURIComponent(licenseCode)}` : "",
   thumbFor: (index) => thumbs[index] || null,
   visible: matches,
-  onShow: paintHeart,
+  onShow(photo) {
+    paintHeart(photo);
+    getButton.hidden = !photo.downloadable || Boolean(licenseCode);
+  },
 });
 
 const search = document.getElementById("number-search");
@@ -118,6 +121,16 @@ const shared = Number(params.get("photo")) - 1;
 const wanted = (params.get("number") || "").replace(/\D/g, "");
 if (numbers.includes(wanted)) applyFilter(wanted, { fade: false });
 else renderFilter();
+
+// "Get this photo": close the viewer, then go to the license code box.
+const getButton = document.getElementById("lightbox-get");
+getButton.addEventListener("click", () => {
+  document.getElementById("lightbox").addEventListener("close", () => {
+    document.getElementById("license-panel").scrollIntoView({ block: "center" });
+    document.getElementById("license-code").focus({ preventScroll: true });
+  }, { once: true });
+  lightbox.close();
+});
 
 const heartButton = document.getElementById("lightbox-heart");
 let current = null;
