@@ -86,4 +86,9 @@ if (box && numbers.length) {
   });
   const wanted = (new URLSearchParams(location.search).get("number") || "").replace(/\D/g, "");
   if (numbers.includes(wanted)) show(wanted);
+  else if (wanted) { // from the home page's search box, or an old link
+    search.value = wanted;
+    clearButton.hidden = false;
+    status.textContent = t("find.noneAll", { number: wanted });
+  }
 }

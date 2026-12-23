@@ -12,7 +12,8 @@ import { withPageMeta } from "../../lib/meta.js";
 import { galleryData } from "../../lib/structured.js";
 import { decodeSlug, movedSet, setWithPhotos } from "../../lib/queries.js";
 import { relatedSets } from "../../lib/related.js";
-import { escapeHtml, jsonForPage, photoThumbHtml, relatedCardHtml } from "../../lib/render.js";
+import { coverPhoto, escapeHtml, jsonForPage, photoThumbHtml, relatedCardHtml, setCoverHtml } from "../../lib/render.js";
+import { tintStyle } from "../../lib/tint.js";
 import { langOf, localized, monthYear, translator } from "../../lib/i18n.js";
 import { getSettings } from "../../lib/settings.js";
 
@@ -48,9 +49,19 @@ export async function onRequestGet({ request, env, params }) {
     relatedSets(env, set.id, lang),
     getSettings(env, ["about_instagram"]),
   ]);
+  // The wide photo at the top; the page takes its colour from it (lib/tint.js).
+  const top = coverPhoto(set.photos, set.cover_id);
+  const tint = tintStyle(top?.placeholder);
   const downloads = set.published && set.photos.some((p) => p.downloadable);
 
   const filled = new HTMLRewriter()
+    .on("body", { element(el) { if (tint) { el.setAttribute("data-tint", ""); el.setAttribute("style", tint); } } })
+    .on("#set-cover", {
+      element(el) {
+        if (top) el.prepend(setCoverHtml(top), { html: true });
+        else el.setAttribute("class", "set-cover is-empty");
+      },
+    })
     .on("#set-title", { element(el) { el.setInnerContent(title); } }) // plain text: escaped for us
     .on("#set-description", {
       element(el) {
@@ -58,7 +69,7 @@ export async function onRequestGet({ request, env, params }) {
         else el.remove();
       },
     })
-    // The facts beside the title, one per line: "Keelung, Taiwan", "March 2026", "18 photos".
+    // The facts under the description: "Keelung, Taiwan", "March 2026", "18 photos".
     .on("#set-location", {
       element(el) {
         const count = set.photos.length;

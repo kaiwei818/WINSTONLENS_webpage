@@ -13,7 +13,8 @@ import { notFoundPage } from "../lib/not-found.js";
 import { homeData } from "../lib/structured.js";
 import { categoriesInUse, publishedSets, taggedPhotos } from "../lib/queries.js";
 import { getSettings } from "../lib/settings.js";
-import { escapeHtml, heroHtml, jsonForPage, setCardHtml } from "../lib/render.js";
+import { escapeHtml, gameCardHtml, heroHtml, jsonForPage, setCardHtml, topNumbersHtml } from "../lib/render.js";
+import { tintStyle } from "../lib/tint.js";
 import { SPORTS } from "../public/js/tags.js";
 import { SITE } from "../lib/site.js";
 import { joinList, langOf, localized, translator } from "../lib/i18n.js";
@@ -26,9 +27,12 @@ export async function onRequestGet({ request, env }) {
   // ?category=landscape shows only that category. Plain links, so the filter
   // works without JavaScript and Google can follow each category page.
   const category = (url.searchParams.get("category") || "").slice(0, 60);
-  const [sets, categories, { about_instagram }, tagged] = await Promise.all([
+  // The sports sets and their jersey numbers: for the Sports page's search, and
+  // for the home page's games section.
+  const [sets, categories, { about_instagram }, tagged, games] = await Promise.all([
     publishedSets(env, category), categoriesInUse(env), getSettings(env, ["about_instagram"]),
-    category === SPORTS ? taggedPhotos(env, SPORTS) : [],
+    !category || category === SPORTS ? taggedPhotos(env, SPORTS) : [],
+    category ? [] : publishedSets(env, SPORTS),
   ]);
   const current = categories.find((c) => c.slug === category);
   // A category that does not exist (a typo, or one you deleted), or that has
@@ -46,7 +50,15 @@ export async function onRequestGet({ request, env }) {
   // The hero: only on the main home page (lib/hero.js picks the set).
   const hero = category ? null : await pickHero(env, sets);
   // The set in the hero is not repeated in the grid under it (unless it is the only one).
-  const cards = hero && sets.length > 1 ? sets.filter((s) => s.id !== hero.set.id) : sets;
+  const rest = hero && sets.length > 1 ? sets.filter((s) => s.id !== hero.set.id) : sets;
+  // Two games or more, with jersey numbers to search: they get their own
+  // section, and leave the grid. The hero's set is not repeated there either.
+  const gameIds = new Set(games.map((s) => s.id));
+  const gameSets = rest.filter((s) => gameIds.has(s.id));
+  const showGames = tagged.length > 0 && gameSets.length > 1 && gameSets.length < rest.length;
+  const cards = showGames ? rest.filter((s) => !gameIds.has(s.id)) : rest;
+  // The page takes its colour from the photo at the top (lib/tint.js).
+  const tint = tintStyle((hero?.set || sets[0])?.cover_placeholder);
 
   const filled = new HTMLRewriter()
     .on("#hero", {
@@ -55,6 +67,11 @@ export async function onRequestGet({ request, env }) {
         else el.remove();
       },
     })
+    .on("body", { element(el) { if (tint) { el.setAttribute("data-tint", ""); el.setAttribute("style", tint); } } })
+    .on("#games", { element(el) { if (!showGames) el.remove(); } })
+    .on("#games-lead", { element(el) { el.setInnerContent(t("games.lead", { n: games.length })); } })
+    .on("#games-numbers", { element(el) { el.setInnerContent(topNumbersHtml(tagged, lang), { html: true }); } })
+    .on("#games-row", { element(el) { el.setInnerContent(gameSets.map((s) => gameCardHtml(s, lang)).join(""), { html: true }); } })
     // With the hero, the featured set's name is the page's main heading, so
     // "Photo sets" steps down to the next level.
     .on(".section-head h1", { element(el) { if (hero) el.tagName = "h2"; } })
@@ -69,11 +86,11 @@ export async function onRequestGet({ request, env }) {
     // Every other page drops it.
     .on("#sports-data", {
       element(el) {
-        if (tagged.length) el.setInnerContent(jsonForPage(sportsData(tagged, lang)), { html: true });
+        if (category && tagged.length) el.setInnerContent(jsonForPage(sportsData(tagged, lang)), { html: true });
         else el.remove();
       },
     })
-    .on("#sports-search, #number-results, script[data-sports]", { element(el) { if (!tagged.length) el.remove(); } })
+    .on("#sports-search, #number-results, script[data-sports]", { element(el) { if (!category || !tagged.length) el.remove(); } })
     .on("#status", {
       element(el) {
         if (sets.length) el.remove();

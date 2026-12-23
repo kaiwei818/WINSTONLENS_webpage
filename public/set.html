@@ -54,9 +54,18 @@
     <p class="draft-banner" id="draft-banner" hidden>
       Draft preview: only you can see this set. Publish it from the admin page.
     </p>
-    <a class="back-link" href="/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg><span data-i18n="set.all">All sets</span></a>
+    <!-- The wide photo with the set's name over it; functions/sets/[slug].js adds the photo. -->
+    <header class="set-cover" id="set-cover">
+      <div class="set-cover-text">
+        <a class="back-link" href="/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg><span data-i18n="set.all">All sets</span></a>
+        <h1 id="set-title"></h1>
+      </div>
+    </header>
     <div class="set-heading">
-      <h1 id="set-title"></h1>
+      <div class="set-about">
+        <p class="set-description" id="set-description"></p>
+        <p class="set-location" id="set-location"></p>
+      </div>
       <div class="set-actions">
         <!-- Leads to the license code box; kept by functions/sets/[slug].js only when the set has downloads. -->
         <a class="pill" id="download-link" href="#license-panel" hidden data-i18n="set.download">Download photos</a>
@@ -66,8 +75,6 @@
         </button>
       </div>
     </div>
-    <p class="set-location" id="set-location"></p>
-    <p class="set-description" id="set-description"></p>
     <!-- "Find my photos": search by jersey number, with suggestions from the
          numbers tagged in this set, and the visitor's own hearts (js/set.js).
          Stays hidden when there is nothing to search or show. -->

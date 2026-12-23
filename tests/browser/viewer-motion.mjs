@@ -56,6 +56,7 @@ export default async function ({ context, base, check }) {
     for (let i = 1; i <= steps; i++) { await touch("touchMove", x1 + ((x2 - x1) * i) / steps, y1 + ((y2 - y1) * i) / steps); await wait(ms / steps); }
     if (!hold) await touch("touchEnd");
   }
+  await page.$eval(".thumb-button", (b) => b.scrollIntoView({ block: "center", behavior: "instant" })); // it starts below the cover
   const tb = await (await page.$(".thumb-button")).boundingBox();
   await touch("touchStart", tb.x + 20, tb.y + 20); await touch("touchEnd");
   await page.waitForSelector("#lightbox[open]"); await wait(600);
