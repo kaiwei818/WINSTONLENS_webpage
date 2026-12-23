@@ -505,5 +505,5 @@ export function createLightbox(photos, { downloadUrl = () => "", thumbFor = () =
     if (dialog.open) show(index);
   }
 
-  return { open, refresh };
+  return { open, close, refresh };
 }

@@ -45,6 +45,8 @@ export async function onRequestGet({ request, env }) {
 
   // The hero: only on the main home page (lib/hero.js picks the set).
   const hero = category ? null : await pickHero(env, sets);
+  // The set in the hero is not repeated in the grid under it (unless it is the only one).
+  const cards = hero && sets.length > 1 ? sets.filter((s) => s.id !== hero.set.id) : sets;
 
   const filled = new HTMLRewriter()
     .on("#hero", {
@@ -56,7 +58,7 @@ export async function onRequestGet({ request, env }) {
     // With the hero, the featured set's name is the page's main heading, so
     // "Photo sets" steps down to the next level.
     .on(".section-head h1", { element(el) { if (hero) el.tagName = "h2"; } })
-    .on("#set-grid", { element(el) { el.setInnerContent(sets.map((s, i, all) => setCardHtml(s, i, all, lang)).join(""), { html: true }); } })
+    .on("#set-grid", { element(el) { el.setInnerContent(cards.map((s, i, all) => setCardHtml(s, i, all, lang)).join(""), { html: true }); } })
     .on("#category-nav", {
       element(el) {
         if (nav) el.setInnerContent(nav, { html: true });

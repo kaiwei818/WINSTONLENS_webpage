@@ -14,6 +14,7 @@ import { decodeSlug, movedSet, setWithPhotos } from "../../lib/queries.js";
 import { relatedSets } from "../../lib/related.js";
 import { escapeHtml, jsonForPage, photoThumbHtml, relatedCardHtml } from "../../lib/render.js";
 import { langOf, localized, monthYear, translator } from "../../lib/i18n.js";
+import { getSettings } from "../../lib/settings.js";
 
 export async function onRequestGet({ request, env, params }) {
   const slug = decodeSlug(params.slug);
@@ -42,10 +43,12 @@ export async function onRequestGet({ request, env, params }) {
   const title = localized(set.title, set.title_zh, lang);
   const description = localized(set.description, set.description_zh, lang);
 
-  const [page, related] = await Promise.all([
+  const [page, related, { about_instagram: instagram }] = await Promise.all([
     env.ASSETS.fetch(new URL("/set.html", url)),
     relatedSets(env, set.id, lang),
+    getSettings(env, ["about_instagram"]),
   ]);
+  const downloads = set.published && set.photos.some((p) => p.downloadable);
 
   const filled = new HTMLRewriter()
     .on("#set-title", { element(el) { el.setInnerContent(title); } }) // plain text: escaped for us
@@ -74,11 +77,20 @@ export async function onRequestGet({ request, env, params }) {
         else el.setInnerContent(t("set.empty"));
       },
     })
-    // The license code box, only when some photos here can be downloaded.
-    .on("#license-panel", {
+    // The license code box and the button that leads to it, only when some
+    // photos here can be downloaded.
+    .on("#license-panel, #download-link", {
       element(el) {
-        if (set.published && set.photos.some((p) => p.downloadable)) el.removeAttribute("hidden");
+        if (downloads) el.removeAttribute("hidden");
         else el.remove();
+      },
+    })
+    // Where codes come from, with links to Instagram and the contact details.
+    .on("#license-where", {
+      element(el) {
+        const contact = `<a href="#contact">${t("footer.contact")}</a>`;
+        const account = instagram && `<a href="https://www.instagram.com/${escapeHtml(instagram)}/" target="_blank" rel="noopener">@${escapeHtml(instagram)}</a>`;
+        el.setInnerContent([account && t("license.where", { account }), t("license.noCode", { contact })].filter(Boolean).join(" "), { html: true });
       },
     })
     // Only you can open a draft; remind yourself it is not public yet.
