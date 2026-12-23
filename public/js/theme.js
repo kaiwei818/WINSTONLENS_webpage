@@ -127,3 +127,31 @@
     delete root.dataset.pointer;
   }, true);
 })();
+
+// ---------- A cover grows into its set page, and shrinks back ----------
+// On the way to a set page (and back), the set's picture here and the wide
+// photo there get the same view-transition-name, so browsers that support it
+// turn one into the other. Others simply change page. (style.css, "Smooth page
+// changes". This file runs before the page is drawn, which "pagereveal" needs.)
+(function () {
+  const setPath = (url) => (url && new URL(url).pathname.startsWith("/sets/") ? new URL(url).pathname : "");
+  function name(event, url) {
+    const path = setPath(url);
+    if (!event.viewTransition || !path) return;
+    // The picture on screen that leads to that set: a card, or the hero.
+    const picture = [...document.querySelectorAll(".hero-frame, .set-card")]
+      .filter((a) => a.pathname === path)
+      .map((a) => a.querySelector(".set-card-image") || a)
+      .find((el) => { const box = el.getBoundingClientRect(); return box.bottom > 0 && box.top < innerHeight; });
+    if (!picture) return;
+    // Between two set pages (Related sets), this page's own cover gives way.
+    document.getElementById("set-cover")?.style.setProperty("view-transition-name", "none");
+    picture.style.viewTransitionName = "set-cover";
+    event.viewTransition.finished.finally(() => {
+      picture.style.viewTransitionName = "";
+      document.getElementById("set-cover")?.style.removeProperty("view-transition-name");
+    });
+  }
+  window.addEventListener("pageswap", (event) => name(event, event.activation?.entry?.url));
+  window.addEventListener("pagereveal", (event) => name(event, window.navigation?.activation?.from?.url));
+})();

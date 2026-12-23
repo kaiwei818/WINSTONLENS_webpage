@@ -4,7 +4,7 @@
 
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { cardSizes, setCardHtml } from "../lib/render.js";
+import { cardSizes, coverPhoto, setCardHtml, topNumbersHtml } from "../lib/render.js";
 
 const computer = (index, count) => cardSizes(index, count).sizes.match(/min\(.*\)$/)[0];
 
@@ -40,4 +40,21 @@ test("only a page-wide card is offered the large viewer file", () => {
   const sets = [set, set, set];
   assert.ok(!setCardHtml(set, 0, sets).includes("/img/d.jpg"));
   assert.ok(setCardHtml(set, 2, sets).includes("/img/d.jpg 3000w"));
+});
+
+test("a set page's wide photo: the cover, or a landscape photo when the cover is portrait", () => {
+  const tall = { id: 1, width: 2000, height: 3000 };
+  const wide = { id: 2, width: 3000, height: 2000 };
+  const other = { id: 3, width: 3000, height: 2000 };
+  assert.equal(coverPhoto([tall, wide, other], 3), other);
+  assert.equal(coverPhoto([tall, wide], 1), wide);
+  assert.equal(coverPhoto([tall], 1), tall);
+  assert.equal(coverPhoto([wide], null), wide); // no cover chosen
+  assert.equal(coverPhoto([], 1), null);
+});
+
+test("the most photographed numbers come first, equal ones in number order", () => {
+  const html = topNumbersHtml([{ tags: "9, 7" }, { tags: "16" }, { tags: "16, 9" }, { tags: "4" }], "en", 3);
+  assert.deepEqual([...html.matchAll(/>(\d+)</g)].map((m) => m[1]), ["9", "16", "4"]);
+  assert.ok(html.includes('href="/?category=sports&amp;number=9" aria-label="2 photos of #9"'));
 });

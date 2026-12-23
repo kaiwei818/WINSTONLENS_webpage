@@ -54,6 +54,29 @@
     <!-- The big featured photo, filled in by functions/index.js (only on the
          unfiltered home page). -->
     <section class="hero" id="hero" aria-label="Featured set" data-i18n-attr="aria-label=hero.section"></section>
+    <!-- The games: search a jersey number, the most photographed numbers, and a
+         row of games to scroll. Filled in by functions/index.js, which removes
+         it when there are too few games. The form opens the Sports page, already
+         searched (js/sports-search.js), so it works without JavaScript. -->
+    <section class="games" id="games" aria-labelledby="games-heading">
+      <div class="games-find">
+        <div>
+          <h2 id="games-heading" data-i18n="games.heading">Find your number</h2>
+          <p class="games-lead" id="games-lead"></p>
+        </div>
+        <form class="games-form" action="/" method="get">
+          <input type="hidden" name="category" value="sports">
+          <label for="games-number" data-i18n="games.label">Jersey number</label>
+          <div class="games-field">
+            <input id="games-number" name="number" type="text" inputmode="numeric" pattern="[0-9]{1,3}" maxlength="3" autocomplete="off" placeholder="00" required>
+            <button type="submit" class="pill pill-on-photo" data-i18n="games.show">Show photos</button>
+          </div>
+        </form>
+      </div>
+      <p class="games-most" id="games-most" data-i18n="games.most">Most photographed</p>
+      <ul class="games-numbers" id="games-numbers" aria-labelledby="games-most"></ul>
+      <ul class="games-row" id="games-row"></ul>
+    </section>
     <div class="section-head">
       <div>
         <h1 data-i18n="home.heading">Photo sets</h1>

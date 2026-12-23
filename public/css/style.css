@@ -1,5 +1,5 @@
 /* Hallmark · shape: Contact Sheet (/), Plate (/sets), Sitter (/about), Notice (404), app screen (/admin) · genre: editorial · theme: brand · redesign: full
- * paper: oklch(98.8% 0.003 85) · accent: oklch(21% 0.008 85) · display: Bebas Neue · body: Inter · hero: Stage (/) · nav: edge-aligned bar, a wordmark and three links, named · footer: a colophon, "Get in touch" set large over the contact rows · signature: the featured set's title set as tall as its own cover, beside it
+ * paper: oklch(98.8% 0.003 85) · accent: oklch(21% 0.008 85) · display: Bebas Neue · body: Inter · hero: Full photo (/) · nav: edge-aligned bar, a wordmark and three links, named · footer: a colophon, "Get in touch" set large over the contact rows · signature: each page takes its colour from its photo (lib/tint.js)
  * axes: light/display-condensed/neutral · posture: ink as the only accent, the photographs carry the colour · contrast: pass · fold: pass · v2.0.0 */
 /* Hallmark · pre-emit critique: P4 H5 E4 S4 R5 V4 · weakest: P, a gallery that stays out of the photos' way is a familiar argument; sharpened it by letting the condensed display meet each cover at its own height instead of printing over it */
 /* Hallmark · waive 44c · /sets and /about open on their title and the photos or the bio, with no hero · these pages are a set and a sitter, the set's photos start inside the first screen */
@@ -64,8 +64,12 @@
   --color-bad-bg: oklch(93% 0.04 25);      --color-bad-ink: oklch(42% 0.15 27);
   --color-violet-bg: oklch(93% 0.04 300);  --color-violet-ink: oklch(40% 0.16 295);
 
+  /* Page tint (below): how light and how colourful the tinted page is. */
+  --tint-l: 95.5%; --tint-l-2: 91.5%; --tint-l-3: 87.5%; --tint-l-accent: 30%; --tint-amount: 0.17;
+
   /* Night: the photo viewer and text over photos, the same in both modes */
   --color-night: oklch(16% 0.004 85);
+  --color-deep: var(--color-night);
   --color-night-2: oklch(31% 0.005 85);
   --color-night-3: oklch(39% 0.005 85);
   --color-night-ink: oklch(97.5% 0.003 85);
@@ -131,6 +135,7 @@
     --color-rule: oklch(28% 0.005 85);
     --color-rule-strong: oklch(42% 0.005 85);
     --color-accent: oklch(94% 0.004 85);
+    --tint-l: 17%; --tint-l-2: 22%; --tint-l-3: 27%; --tint-l-accent: 90%; --tint-amount: 0.3;
     --color-error: oklch(70% 0.16 25);
     --color-success: oklch(70% 0.14 150);
     --color-highlight: oklch(80% 0.15 85);
@@ -152,6 +157,7 @@
   --color-rule: oklch(28% 0.005 85);
   --color-rule-strong: oklch(42% 0.005 85);
   --color-accent: oklch(94% 0.004 85);
+  --tint-l: 17%; --tint-l-2: 22%; --tint-l-3: 27%; --tint-l-accent: 90%; --tint-amount: 0.3;
   --color-error: oklch(70% 0.16 25);
   --color-success: oklch(70% 0.14 150);
   --color-highlight: oklch(80% 0.15 85);
@@ -160,6 +166,24 @@
   --color-good-bg: oklch(27% 0.05 150);    --color-good-ink: oklch(89% 0.08 150);
   --color-bad-bg: oklch(28% 0.07 25);      --color-bad-ink: oklch(88% 0.06 25);
   --color-violet-bg: oklch(28% 0.08 298);  --color-violet-ink: oklch(88% 0.06 298);
+}
+
+/* ---------- Page tint ---------- */
+/* The home page and the set pages take their colour from the photo at the top:
+   the server writes its hue and colourfulness on <body> (lib/tint.js). Only
+   those two change with the photo. The lightness is fixed here, so text keeps
+   its contrast whatever the photo. */
+body[data-tint] {
+  --color-paper: oklch(var(--tint-l) calc(var(--tint-c) * var(--tint-amount)) var(--tint-h));
+  --color-paper-2: oklch(var(--tint-l-2) calc(var(--tint-c) * var(--tint-amount) * 1.3) var(--tint-h));
+  --color-paper-3: oklch(var(--tint-l-3) calc(var(--tint-c) * var(--tint-amount) * 1.5) var(--tint-h));
+  --color-accent: oklch(var(--tint-l-accent) calc(var(--tint-c) * 0.6) var(--tint-h));
+  --color-accent-ink: var(--color-paper);
+  --color-muted: color-mix(in oklab, var(--color-ink) 72%, var(--color-paper));
+  --color-rule: color-mix(in oklab, var(--color-ink) 16%, var(--color-paper));
+  --color-rule-strong: color-mix(in oklab, var(--color-ink) 34%, var(--color-paper));
+  /* The games section and the shade under text on photos: the photo's dark side. */
+  --color-deep: oklch(21% calc(var(--tint-c) * 0.45) var(--tint-h));
 }
 
 /* ---------- Base ---------- */
@@ -217,7 +241,10 @@ button, input, select, textarea { font: inherit; }
 .hero-title,
 .section-head h1,
 .section-head h2,
-.set-heading h1,
+.set-cover h1,
+.games h2,
+.games-field input,
+.games-numbers a,
 .about h1,
 .not-found h1,
 .related-sets h2,
@@ -235,7 +262,7 @@ main > h1 {
 }
 /* Chinese titles in bold 思源黑體. Bebas Neue has one weight only: Latin
    letters in a Chinese title ("11/14") stay as drawn, never a faked bold. */
-:lang(zh) :is(.display, .hero-title, .section-head h1, .section-head h2, .set-heading h1, .about h1, .not-found h1,
+:lang(zh) :is(.display, .hero-title, .section-head h1, .section-head h2, .set-cover h1, .games h2, .about h1, .not-found h1,
   .related-sets h2, .footer-heading, .set-card h2, .set-card h3, .menu-main a, main > h1) {
   font-weight: 700;
   font-synthesis: none;
@@ -596,37 +623,74 @@ a.menu-action { text-decoration: none; } /* 中文 / English is a link, the othe
 .menu-action:active { scale: var(--press); }
 
 /* ---------- Home: the first screen ---------- */
-/* The featured set's name in the display letters on the left, as tall as the
-   screen allows, with the start of its description and View set; its cover on
-   the right, captioned with why it is shown. The whole hero opens the set. */
-.hero {
+/* The cover fills the screen edge to edge, with the set's name over its lower
+   part. main is capped and has margins; this steps out of both. */
+.hero,
+.games,
+.set-cover { width: 100vw; margin-inline: calc(50% - 50vw); }
+.hero-full {
   position: relative;
+  display: grid;
+  height: calc(100svh - var(--header-height));
+  min-height: 520px;
+  max-height: 1100px;
+}
+.hero-full > * { grid-area: 1 / 1; min-width: 0; }
+.hero-full .hero-text { z-index: 1; align-self: end; pointer-events: none; }
+.hero-full .hero-text a { pointer-events: auto; }
+.hero-link { text-shadow: none; }
+.hero-full .hero-text,
+.set-cover-text {
+  width: 100%;
+  max-width: var(--container);
+  margin-inline: auto;
+  padding: 0 var(--gutter) clamp(28px, 5vh, 56px);
+  color: var(--color-night-ink);
+  text-shadow: 0 0 28px color-mix(in oklab, var(--color-deep) 70%, transparent); /* for snow and ice behind the words */
+}
+.hero-full .hero-tagline { max-width: 46ch; color: var(--color-night-ink); }
+.hero-full .hero-label {
+  position: absolute;
+  z-index: 1;
+  right: max(var(--gutter), calc(50% - var(--container) / 2 + var(--gutter)));
+  bottom: clamp(28px, 5vh, 56px);
+  padding: var(--space-2xs) var(--space-sm);
+  border-radius: var(--radius-pill);
+  background: var(--color-scrim);
+  color: var(--color-night-ink);
+}
+/* Shade only behind the words, from the lower left corner, fading to nothing: the rest of the photo stays as shot. */
+.hero-full .hero-frame::after,
+.set-cover::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top right, color-mix(in oklab, var(--color-deep) 92%, transparent), color-mix(in oklab, var(--color-deep) 62%, transparent) 28%, transparent 56%);
+  pointer-events: none;
+}
+.hero-full .hero-image,
+.set-cover .hero-image { object-position: 50% 35%; } /* faces and peaks sit above the middle */
+.hero-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-md);
+}
+.hero-figure { display: flex; flex-direction: column; gap: var(--space-xs); height: 100%; margin: 0; min-height: 0; }
+/* A portrait cover stands beside the text instead of being cut to a strip. */
+.hero-split {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
   column-gap: var(--gap-columns);
   align-items: center;
-  height: min(calc(100svh - var(--header-height)), 760px);
+  max-width: var(--container);
+  height: min(calc(100svh - var(--header-height)), 860px);
   min-height: 560px;
-  padding-block: var(--space-xl);
+  margin-inline: auto;
+  padding: var(--space-lg) var(--gutter);
 }
-.hero-text {
-  grid-column: 1 / span 5;
-  grid-row: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--space-lg);
-}
-.hero-figure {
-  grid-column: 6 / -1;
-  grid-row: 1;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-xs);
-  height: 100%;
-  margin: 0;
-  min-height: 0;
-}
+.hero-split .hero-text { grid-column: 1 / span 6; grid-row: 1; }
+.hero-split .hero-figure { grid-column: 7 / -1; grid-row: 1; }
 .hero-frame {
   position: relative;
   display: block;
@@ -664,8 +728,8 @@ a.menu-action { text-decoration: none; } /* 中文 / English is a link, the othe
   line-height: 1.45;
 }
 /* The light pill is for photos; beside the text it is the solid one. */
-.hero-link.pill-on-photo { background: var(--color-accent); color: var(--color-accent-ink); }
-.hero-link.pill-on-photo:hover { background: var(--color-ink-2); }
+.hero-split .hero-link { background: var(--color-accent); color: var(--color-accent-ink); }
+.hero-split .hero-link:hover { background: var(--color-ink-2); }
 /* The name and the cover are links to the set too (lib/render.js), each a
    real link of its own: no layer stretched over the hero, which a pressed
    button (it shrinks a little) would pull out from under the pointer. */
@@ -681,15 +745,79 @@ a.menu-action { text-decoration: none; } /* 中文 / English is a link, the othe
 .hero-frame:focus-visible { outline-offset: 4px; }
 
 @media (max-width: 899px) {
-  .hero { height: auto; min-height: 0; row-gap: var(--space-lg); padding-block: var(--space-md) var(--space-xl); }
-  .hero-figure { grid-column: 1 / -1; grid-row: 1; height: auto; }
-  .hero-frame { flex: none; aspect-ratio: 4 / 3; max-height: 70svh; }
-  .hero-text { grid-column: 1 / -1; grid-row: 2; gap: var(--space-md); }
-  .hero-title { font-size: clamp(3.5rem, 15vw, 6rem); }
+  .hero-full { height: calc(92svh - var(--header-height)); }
+  .hero-full .hero-label { position: absolute; top: var(--space-md); bottom: auto; right: auto; left: var(--gutter); }
+  /* Narrow: the words reach across, so the shade does too. */
+  .hero-full .hero-frame::after,
+  .set-cover::after { background: linear-gradient(to top, color-mix(in oklab, var(--color-deep) 90%, transparent), color-mix(in oklab, var(--color-deep) 58%, transparent) 32%, transparent 62%); }
+  .hero-split { display: flex; flex-direction: column; align-items: stretch; gap: var(--space-lg); height: auto; min-height: 0; padding: 0 0 var(--space-xl); }
+  .hero-split .hero-figure { height: auto; }
+  .hero-split .hero-frame { flex: none; aspect-ratio: 4 / 5; max-height: 76svh; }
+  .hero-split .hero-label, .hero-split .hero-text { padding-inline: var(--gutter); }
+  .hero-title { font-size: clamp(3.5rem, 17vw, 7rem); }
 }
-@media (max-width: 599px) {
-  .hero-frame { aspect-ratio: 4 / 5; }
+
+/* ---------- Home: the games ---------- */
+/* A dark band across the page: the jersey number box, as big as the number on
+   a shirt, then the most photographed numbers and a row of games to scroll. */
+.games { padding: clamp(48px, 8vw, 112px) 0; background: var(--color-deep); color: var(--color-night-ink); }
+.games > * { width: 100%; max-width: var(--container); margin-inline: auto; padding-inline: var(--gutter); }
+.games-find { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--space-xl) var(--space-2xl); }
+.games-find > div { flex: 1 1 360px; }
+.games h2 { max-width: 8ch; font-size: var(--text-hero); line-height: 0.9; }
+.games-lead { max-width: 40ch; margin: var(--space-md) 0 0; color: var(--color-night-ink-2); font-size: var(--text-lead); line-height: 1.45; }
+.games-form label { display: block; margin-bottom: var(--space-2xs); font-weight: 500; }
+.games-field { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-lg); }
+.games-field input {
+  width: 3.2ch;
+  height: 0.92em;
+  padding: 0.06em 0 0;
+  border: 0;
+  border-bottom: 3px solid currentColor;
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  font-size: clamp(8rem, 18vw, 16rem);
+  line-height: 0.9;
 }
+.games-field input::placeholder { color: var(--color-night-ink); opacity: 0.28; }
+.games-field input:focus-visible { outline: 2px solid var(--color-night-ink); outline-offset: 8px; }
+.games :is(a, button):focus-visible { outline-color: var(--color-night-ink); }
+.games-most { margin-top: var(--space-2xl); margin-bottom: var(--space-xs); font-weight: 500; }
+.games-numbers { display: flex; flex-wrap: wrap; gap: 0 var(--space-md); margin-block: 0; list-style: none; }
+.games-numbers a {
+  display: block;
+  margin-left: calc(-1 * var(--space-sm));
+  padding: 0.1em var(--space-sm) 0;
+  color: var(--color-night-ink);
+  font-size: clamp(2.75rem, 5vw, 4.5rem);
+  text-decoration: none;
+  text-decoration-thickness: 3px;
+  transition: scale var(--dur-micro) var(--ease-out);
+}
+.games-numbers a:active { scale: var(--press); }
+@media (hover: hover) { .games-numbers a:hover { text-decoration: underline; } }
+/* The row starts on the page's margin and runs off the right edge, so it is
+   plain that there is more to scroll to. */
+.games-row {
+  --edge: max(var(--gutter), calc(50vw - var(--container) / 2 + var(--gutter)));
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: min(70vw, 320px);
+  gap: var(--space-md);
+  max-width: none;
+  margin-block: var(--space-2xl) 0;
+  padding: 0 var(--edge) var(--space-sm);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  scroll-padding-inline: var(--edge);
+  scrollbar-color: var(--color-night-3) transparent;
+  list-style: none;
+}
+.games-row > li { min-width: 0; scroll-snap-align: start; }
+.games-row .set-card { color: inherit; }
+.games-row .set-card-meta { color: var(--color-night-ink-2); }
 
 /* ---------- Home: title, tagline, and category buttons ---------- */
 .section-head {
@@ -698,14 +826,12 @@ a.menu-action { text-decoration: none; } /* 中文 / English is a link, the othe
   align-items: flex-end;
   justify-content: space-between;
   gap: var(--space-md) var(--space-lg);
-  margin: var(--space-2xl) 0 var(--space-xl);
-  padding-top: var(--space-lg);
-  border-top: 1px solid var(--color-ink);
+  margin: clamp(56px, 8vw, 112px) 0 var(--space-xl);
 }
 .section-head h1,
 .section-head h2 { font-size: var(--text-section); }
 /* No hero (a category page, or no photos yet): the title is the page's. */
-.section-head:first-child { margin-top: var(--space-xl); border-top: 0; padding-top: 0; }
+.section-head:first-child { margin-top: var(--space-xl); }
 .section-head:first-child h1 { font-size: var(--text-display); }
 .site-tagline { margin: var(--space-xs) 0 0; color: var(--color-muted); font-size: var(--text-md); }
 
@@ -857,53 +983,54 @@ a.menu-action { text-decoration: none; } /* 中文 / English is a link, the othe
 }
 .back-link:hover { color: var(--color-ink); }
 
-/* The heading block, on twelve columns: the name across the first eight,
-   Share at the right; the facts and the description below, the facts in a
-   narrow column of their own beside the description. */
-.set-heading {
+/* The wide photo at the top, with the way back and the set's name over it. */
+.set-cover {
+  position: relative;
   display: flex;
-  flex-wrap: wrap;
   align-items: flex-end;
-  justify-content: space-between;
-  gap: var(--space-md) var(--space-lg);
-  margin: var(--space-md) 0 var(--space-lg);
-  padding-bottom: var(--space-lg);
-  border-bottom: 1px solid var(--color-ink);
+  height: 74svh;
+  min-height: 400px;
+  max-height: 900px;
+  overflow: hidden;
+  background: var(--color-deep);
+  view-transition-name: set-cover; /* a card or the hero grows into it (js/theme.js) */
 }
-.set-heading h1 {
-  margin: 0;
-  max-width: 14ch;
-  font-size: var(--text-display);
+.set-cover .hero-image { position: absolute; inset: 0; }
+.set-cover-text { position: relative; z-index: 1; }
+.set-cover .back-link { margin: 0 0 var(--space-2xs); color: var(--color-night-ink); }
+.set-cover .back-link:hover { text-decoration: underline; }
+.set-cover :focus-visible { outline-color: var(--color-night-ink); }
+.set-cover h1 { max-width: 16ch; font-size: var(--text-hero); line-height: 0.9; }
+.set-cover.is-empty { height: auto; min-height: 0; padding-top: var(--space-2xl); }
+@media (max-width: 899px) {
+  .set-cover { height: 62svh; }
+  .set-cover h1 { font-size: clamp(3.25rem, 15vw, 6.5rem); }
 }
+
+/* Under the photo: the description and the facts at the left, Download and
+   Share at the right. */
+.set-heading { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--space-lg) var(--space-2xl); margin-top: var(--space-xl); }
+.set-about { flex: 1 1 340px; }
 .share-button { flex-shrink: 0; }
 .set-actions { display: flex; flex-wrap: wrap; gap: var(--space-xs); }
 .set-location {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2xs) var(--space-lg);
-  margin: 0 0 var(--space-md);
+  margin: 0;
   color: var(--color-muted);
   font-size: var(--text-sm);
   font-weight: 500;
   font-variant-numeric: tabular-nums;
 }
 .set-description {
-  max-width: 60ch;
-  margin: 0;
-  color: var(--color-ink-2);
-  font-size: var(--text-lead);
-  line-height: 1.5;
+  max-width: 46ch;
+  margin: 0 0 var(--space-md);
+  font-size: var(--text-xl);
+  line-height: 1.4;
   white-space: pre-line; /* keep the line breaks you typed */
 }
-@media (min-width: 900px) {
-  /* The facts sit in the first three columns, the description beside them. */
-  main:has(> .set-location) { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap-columns); align-content: start; }
-  main:has(> .set-location) > * { grid-column: 1 / -1; min-width: 0; }
-  main:has(> .set-location) > .set-location { grid-column: 1 / span 3; flex-direction: column; margin: 0; }
-  main:has(> .set-location) > .set-description { grid-column: 4 / span 7; grid-row: auto; }
-  main:has(> .set-location) > .set-location + .set-description { margin-top: 0; }
-  main:has(> .set-location) > .back-link { justify-self: start; }
-}
+@media (max-width: 639px) { .set-description { font-size: var(--text-lead); } }
 
 /* Justified rows: every photo in a row gets the same height, and each keeps
    its own shape (portrait stays tall, landscape stays wide).
@@ -922,7 +1049,7 @@ a.menu-action { text-decoration: none; } /* 中文 / English is a link, the othe
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-xs);
-  --row-height: 300px;
+  --row-height: 420px;
 }
 /* An invisible last item that soaks up the leftover space in the final row,
    so the last few photos are not stretched to fill the whole width. */
@@ -943,9 +1070,9 @@ a.menu-action { text-decoration: none; } /* 中文 / English is a link, the othe
   border-radius: var(--radius-photo);
   background: var(--color-paper-2);
 }
-@media (min-width: 1400px) { .photo-grid { --row-height: 340px; } }
+@media (min-width: 1400px) { .photo-grid { --row-height: 460px; } }
 @media (max-width: 600px) {
-  .photo-grid { --row-height: 160px; gap: var(--space-2xs); margin-top: var(--space-xl); }
+  .photo-grid { --row-height: 220px; gap: var(--space-2xs); margin-top: var(--space-xl); }
 }
 
 /* ---------- Find my photos (set page, js/set.js) ---------- */
@@ -1683,7 +1810,8 @@ main img,
 }
 .thumb-button img,
 .set-card img,
-.hero img { pointer-events: none; }
+.hero img,
+.set-cover img { pointer-events: none; }
 .thumb-button,
 .set-card,
 .hero {
@@ -1728,6 +1856,24 @@ html[data-js] img.fade.is-broken { visibility: hidden; }
 ::view-transition-new(root) { animation: page-in var(--dur-short) var(--ease-out) both; }
 @keyframes page-out { to { opacity: 0; } }
 @keyframes page-in { from { opacity: 0; transform: translateY(8px); } }
+
+/* The tapped cover grows into the set's wide photo, and shrinks back. */
+::view-transition-group(set-cover) { animation-duration: var(--dur-long); animation-timing-function: var(--ease-slide); }
+::view-transition-old(set-cover),
+::view-transition-new(set-cover) { height: 100%; object-fit: cover; animation-duration: var(--dur-long); }
+/* The viewer's own grow effect is separate: the cover stays part of the page then. */
+html.photo-transition .set-cover { view-transition-name: none; }
+
+/* The first photo settles into place once; covers settle as they scroll in
+   (only where the browser can tie that to scrolling itself, without scripts).
+   "transform" here, because pointing at a card uses "scale". */
+@media (prefers-reduced-motion: no-preference) {
+  .hero-full .hero-image { animation: settle 1.2s var(--ease-out) backwards; }
+  @supports (animation-timeline: view()) {
+    .set-grid:not(.related-grid) .set-card img { animation: settle linear both; animation-timeline: view(); animation-range: entry 0% cover 45%; }
+  }
+}
+@keyframes settle { from { transform: scale(1.1); } }
 
 /* Links to a place on the same page ("Contact", "Back to top") glide there. */
 html { scroll-behavior: smooth; scroll-padding-top: 80px; }
@@ -1774,13 +1920,14 @@ html.photo-transition .site-header { view-transition-name: none; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   ::view-transition-old(root), ::view-transition-new(root),
-  ::view-transition-group(photo), ::view-transition-old(photo), ::view-transition-new(photo) { animation: none; }
+  ::view-transition-group(photo), ::view-transition-old(photo), ::view-transition-new(photo),
+  ::view-transition-group(set-cover), ::view-transition-old(set-cover), ::view-transition-new(set-cover) { animation: none; }
   .site-menu, .site-menu::backdrop, .lightbox, .lightbox::backdrop, .lightbox-stage img,
   .pill, .round-button, .button-link, .thumb-button img, .set-card img, .hero-image, .menu-close, .menu-action, .share-menu, .lang-switch,
   .lightbox-button, .lightbox-action, .lightbox-counter, .lightbox-bottom, button, .icon-button,
   .menu-section::details-content, .menu-section > ul, .menu-chevron, .number-options, .favorites-toggle,
   .fold::details-content, .card-more::details-content, .fold-body, .fold-chevron,
-  .lightbox-heart svg, .map-pin { transition: none; }
+  .lightbox-heart svg, .map-pin, .games-numbers a { transition: none; }
   .map-pin:hover { scale: none; }
   :is(.pill, .round-button, .button-link, .menu-close, .menu-action, .lightbox-button, .lightbox-action, button):active,
   .set-card:hover img, .hero-frame:hover .hero-image, .thumb-button:hover img { scale: none; }
