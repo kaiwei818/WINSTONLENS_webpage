@@ -420,8 +420,8 @@ html[data-pointer] :focus-visible:not(input, textarea, select) { outline: none; 
 }
 .lang-switch:hover { background: var(--color-paper-2); }
 
-/* Phones and tablets: Menu at the left, the name in the middle, light / dark
-   at the right (the links are in the menu). */
+/* Phones and tablets: light / dark at the left, the name in the middle, Menu at
+   the right, the side its panel slides in from (the links are in the menu). */
 @media (max-width: 960px) {
   .site-header:not(.admin-header) {
     display: grid;
@@ -429,11 +429,11 @@ html[data-pointer] :focus-visible:not(input, textarea, select) { outline: none; 
     padding-inline: var(--space-xs);
   }
   .site-header .site-name { grid-column: 2; grid-row: 1; justify-self: center; font-size: 1.75rem; }
-  .site-header .menu-button { grid-column: 1; grid-row: 1; justify-self: center; }
+  .site-header .menu-button { grid-column: 3; grid-row: 1; justify-self: center; }
   .header-tools { display: contents; }
   .site-nav { display: none; }
   .header-buttons { display: contents; }
-  .header-buttons .theme-toggle { grid-column: 3; grid-row: 1; justify-self: center; }
+  .header-buttons .theme-toggle { grid-column: 1; grid-row: 1; justify-self: center; }
   .lang-switch { display: none; }
 }
 
