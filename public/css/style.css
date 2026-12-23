@@ -737,8 +737,9 @@ a.menu-action { text-decoration: none; } /* 中文 / English is a link, the othe
 /* Only with a mouse: on phones a tap leaves :hover stuck on what was tapped,
    so after Back the card or photo would still look pointed at. */
 @media (hover: hover) {
+  /* -line, not the shorthand: that would reset the thickness to the font's own, far too heavy at this size. */
   .hero-title-link:hover,
-  .hero:has(.hero-frame:hover) .hero-title-link { text-decoration: underline; }
+  .hero:has(.hero-split .hero-frame:hover) .hero-title-link { text-decoration-line: underline; }
 }
 .hero-title-link:focus-visible { outline-offset: 4px; }
 .hero-frame { cursor: pointer; }
@@ -796,7 +797,7 @@ a.menu-action { text-decoration: none; } /* 中文 / English is a link, the othe
   transition: scale var(--dur-micro) var(--ease-out);
 }
 .games-numbers a:active { scale: var(--press); }
-@media (hover: hover) { .games-numbers a:hover { text-decoration: underline; } }
+@media (hover: hover) { .games-numbers a:hover { text-decoration-line: underline; } }
 /* The row starts on the page's margin and runs off the right edge, so it is
    plain that there is more to scroll to. */
 .games-row {
@@ -948,7 +949,7 @@ a.menu-action { text-decoration: none; } /* 中文 / English is a link, the othe
 }
 @media (hover: hover) { /* see .hero-title-link */
   .set-card:hover h2,
-  .set-card:hover h3 { text-decoration: underline; }
+  .set-card:hover h3 { text-decoration-line: underline; }
 }
 .set-card-meta {
   display: flex;
